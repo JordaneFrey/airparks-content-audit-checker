@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Airparks SEO Audit Tool</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Airparks Tokens ───────────────────────────────────────────── */
+    :root {
+      --primary:          #27276e; /* Airparks color-primary-brand */
+      --primary-contrast: #ffffff;
+      --primary-hover:    #1e1e58;
+      --secondary:        #41afdf; /* Airparks color-secondary-brand */
+      --secondary-contrast:#232323;
+      --black:            #232323;
+      --grey-1:           #c2c2c5;
+      --grey-2:           #d7d7d9;
+      --grey-3:           #ededee;
+      --grey-4:           #f7f7f7;
+      --surface-1:        #fafafa;
+      --surface-2:        #ffffff;
+      --text:             #232323;
+      --text-grey:        #737373;
+      --green-1:          #347e7a;
+      --green-4:          #e5f1f0;
+      --red-1:            #d9313a;
+      --red-4:            #fae5e6;
+      --orange-1:         #bc5415;
+      --orange-4:         #f3dbcc;
+      --radius-sml:       8px;
+      --radius-med:       12px;
+      --radius-lrg:       20px;
+      --spacing-xs:       4px;
+      --spacing-sml:      8px;
+      --spacing-med:      12px;
+      --spacing-lrg:      16px;
+      --spacing-xl:       20px;
+      --spacing-xxl:      32px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--surface-1);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    /* ── Header ─────────────────────────────────────────────────────── */
+    header {
+      background: var(--primary);
+      color: var(--primary-contrast);
+      padding: var(--spacing-xl) var(--spacing-xxl);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-lrg);
+    }
+    header h1 { font-size: 22px; font-weight: 700; }
+    header span { font-size: 14px; opacity: 0.75; margin-top: 2px; display: block; }
+    .header-icon {
+      width: 40px; height: 40px;
+      background: var(--secondary);
+      border-radius: var(--radius-sml);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+
+    /* ── Input Area ─────────────────────────────────────────────────── */
+    .input-section {
+      background: var(--primary);
+      padding: 0 var(--spacing-xxl) var(--spacing-xxl);
+    }
+    .input-row {
+      display: flex; gap: var(--spacing-med); align-items: stretch;
+      max-width: 900px;
+    }
+    .input-row input {
+      flex: 1;
+      border: 2px solid rgba(255,255,255,0.25);
+      border-radius: var(--radius-sml);
+      padding: var(--spacing-med) var(--spacing-lrg);
+      font-family: 'Nunito', sans-serif;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--surface-2);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-row input:focus { border-color: var(--secondary); }
+    .input-row input::placeholder { color: var(--text-grey); }
+    .btn-primary {
+      background: var(--secondary);
+      color: var(--secondary-contrast);
+      border: none;
+      border-radius: var(--radius-sml);
+      padding: var(--spacing-med) var(--spacing-xxl);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { background: #32a0d0; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ── Main Layout ─────────────────────────────────────────────────── */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: var(--spacing-xxl) var(--spacing-xxl);
+    }
+
+    /* ── Score Banner ────────────────────────────────────────────────── */
+    #score-banner {
+      display: none;
+      background: var(--surface-2);
+      border: 1px solid var(--grey-2);
+      border-radius: var(--radius-med);
+      padding: var(--spacing-xl);
+      margin-bottom: var(--spacing-xxl);
+      display: none;
+      align-items: center;
+      gap: var(--spacing-xxl);
+    }
+    .score-circle {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      font-weight: 700; flex-shrink: 0;
+    }
+    .score-circle .score-num { font-size: 26px; line-height: 1; }
+    .score-circle .score-label { font-size: 11px; opacity: 0.85; }
+    .score-pills { display: flex; gap: var(--spacing-med); flex-wrap: wrap; }
+    .score-pill {
+      display: flex; align-items: center; gap: var(--spacing-xs);
+      border-radius: var(--radius-xl, 999px);
+      padding: var(--spacing-xs) var(--spacing-med);
+      font-size: 14px; font-weight: 600;
+    }
+    .pill-green { background: var(--green-4); color: var(--green-1); }
+    .pill-yellow { background: var(--orange-4); color: var(--orange-1); }
+    .pill-red { background: var(--red-4); color: var(--red-1); }
+
+    /* ── Section Cards ───────────────────────────────────────────────── */
+    .section-card {
+      background: var(--surface-2);
+      border: 1px solid var(--grey-2);
+      border-radius: var(--radius-med);
+      margin-bottom: var(--spacing-xl);
+      overflow: hidden;
+    }
+    .section-header {
+      background: var(--grey-4);
+      padding: var(--spacing-med) var(--spacing-xl);
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sml);
+      border-bottom: 1px solid var(--grey-3);
+      cursor: pointer;
+      user-select: none;
+    }
+    .section-header:hover { background: var(--grey-3); }
+    .section-letter {
+      width: 28px; height: 28px;
+      background: var(--primary);
+      color: var(--primary-contrast);
+      border-radius: var(--radius-sml);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; flex-shrink: 0;
+    }
+    .section-toggle { margin-left: auto; font-size: 12px; color: var(--text-grey); }
+    .section-body { padding: var(--spacing-lrg); }
+    .section-body.collapsed { display: none; }
+
+    /* ── Check Rows ──────────────────────────────────────────────────── */
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--spacing-med);
+      padding: var(--spacing-med) var(--spacing-sml);
+      border-bottom: 1px solid var(--grey-3);
+    }
+    .check-row:last-child { border-bottom: none; }
+    .status-badge {
+      flex-shrink: 0;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+      margin-top: 2px;
+    }
+    .badge-green { background: var(--green-4); color: var(--green-1); }
+    .badge-yellow { background: var(--orange-4); color: var(--orange-1); }
+    .badge-red { background: var(--red-4); color: var(--red-1); }
+    .badge-pending { background: var(--grey-3); color: var(--text-grey); }
+
+    .check-content { flex: 1; }
+    .check-label { font-size: 14px; font-weight: 600; color: var(--text); }
+    .check-detail { font-size: 13px; color: var(--text-grey); margin-top: 2px; }
+    .check-value {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--grey-3);
+      display: inline-block;
+      margin-top: 4px;
+    }
+    .check-link {
+      font-size: 13px;
+      color: var(--secondary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .check-link:hover { text-decoration: underline; }
+
+    /* ── Loading ─────────────────────────────────────────────────────── */
+    #loading {
+      display: none;
+      text-align: center;
+      padding: var(--spacing-xxl);
+    }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 4px solid var(--grey-3);
+      border-top-color: var(--secondary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto var(--spacing-lrg);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Empty State ─────────────────────────────────────────────────── */
+    #empty-state {
+      text-align: center;
+      padding: 60px var(--spacing-xxl);
+      color: var(--text-grey);
+    }
+    #empty-state .empty-icon { font-size: 48px; margin-bottom: var(--spacing-lrg); }
+    #empty-state h2 { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: var(--spacing-sml); }
+    #empty-state p { font-size: 14px; }
+
+    /* ── Error ───────────────────────────────────────────────────────── */
+    #error-msg {
+      display: none;
+      background: var(--red-4);
+      border: 1px solid var(--red-1);
+      border-radius: var(--radius-sml);
+      padding: var(--spacing-lrg);
+      color: var(--red-1);
+      font-size: 14px;
+      margin-bottom: var(--spacing-xl);
+    }
+
+    /* ── Results wrapper ─────────────────────────────────────────────── */
+    #results { display: none; }
+
+    /* ── Manual Section ──────────────────────────────────────────────── */
+    .manual-note {
+      font-size: 12px;
+      color: var(--text-grey);
+      font-style: italic;
+      margin-top: 4px;
+    }
+
+    /* ── Footer ──────────────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: var(--spacing-xxl);
+      color: var(--text-grey);
+      font-size: 13px;
+      border-top: 1px solid var(--grey-3);
+      margin-top: var(--spacing-xxl);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-icon">🔍</div>
+  <div>
+    <h1>Airparks SEO Audit Tool</h1>
+    <span>Content-Checkliste · On-Page-Analyse · AEO/GEO-Prüfung</span>
+  </div>
+</header>
+
+<div class="input-section">
+  <div class="input-row">
+    <input type="url" id="url-input" placeholder="https://www.airparks.de/parken-flughafen-beispiel" autocomplete="off" />
+    <button class="btn-primary" id="audit-btn" onclick="startAudit()">Audit starten</button>
+  </div>
+</div>
+
+<main>
+  <div id="error-msg"></div>
+  <div id="loading">
+    <div class="spinner"></div>
+    <p>Seite wird analysiert…</p>
+  </div>
+
+  <div id="empty-state">
+    <div class="empty-icon">📋</div>
+    <h2>Bereit für den Audit</h2>
+    <p>Gib oben eine Airparks-URL ein und klicke auf „Audit starten".</p>
+  </div>
+
+  <div id="results">
+    <div id="score-banner"></div>
+    <div id="sections-container"></div>
+  </div>
+</main>
+
+<footer>Airparks SEO Audit Tool · Holiday Extras Deutschland · Nur für internen Gebrauch</footer>
+
+<script>
+// ── Proxy-Fetch ────────────────────────────────────────────────────────
+async function fetchPage(url) {
+  const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+  const res = await fetch(proxyUrl);
+  if (!res.ok) throw new Error('Proxy-Fehler: Seite konnte nicht geladen werden.');
+  const json = await res.json();
+  if (!json.contents) throw new Error('Kein Inhalt zurückgegeben.');
+  return json.contents;
+}
+
+// ── PageSpeed API ──────────────────────────────────────────────────────
+async function fetchPageSpeed(url) {
+  const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&strategy=mobile&category=performance`;
+  try {
+    const res = await fetch(apiUrl);
+    const json = await res.json();
+    return json;
+  } catch (e) {
+    return null;
+  }
+}
+
+// ── Parse HTML ─────────────────────────────────────────────────────────
+function parseHTML(html) {
+  const parser = new DOMParser();
+  return parser.parseFromString(html, 'text/html');
+}
+
+// ── Text helpers ───────────────────────────────────────────────────────
+function countWords(doc) {
+  const body = doc.body?.innerText || doc.body?.textContent || '';
+  return body.split(/\s+/).filter(w => w.length > 1).length;
+}
+
+function getHeadings(doc, tag) {
+  return Array.from(doc.querySelectorAll(tag)).map(h => h.textContent.trim());
+}
+
+function getMeta(doc, name) {
+  const el = doc.querySelector(`meta[name="${name}"]`) || doc.querySelector(`meta[property="${name}"]`);
+  return el ? el.getAttribute('content') || '' : '';
+}
+
+function getTitle(doc) {
+  return doc.querySelector('title')?.textContent?.trim() || '';
+}
+
+function getLinks(doc, baseUrl) {
+  const origin = new URL(baseUrl).origin;
+  const all = Array.from(doc.querySelectorAll('a[href]'));
+  const internal = all.filter(a => {
+    try { return new URL(a.href, baseUrl).origin === origin; } catch { return false; }
+  });
+  return { all, internal };
+}
+
+function hasSchema(doc) {
+  return doc.querySelectorAll('script[type="application/ld+json"]').length > 0;
+}
+
+function hasFAQ(doc, html) {
+  const faqSchema = html.includes('"FAQPage"');
+  const faqHeading = Array.from(doc.querySelectorAll('h2,h3')).some(h =>
+    /faq|fragen|h.ufig/i.test(h.textContent)
+  );
+  const faqElements = doc.querySelectorAll('[itemtype*="FAQPage"], .faq, #faq').length > 0;
+  return faqSchema || faqHeading || faqElements;
+}
+
+function hasSchemaType(html, type) {
+  return html.includes(`"${type}"`);
+}
+
+function detectCTARemoved(html) {
+  return !html.includes('aps_banner_06.png') && !html.includes('Jetzt eine Abfrage starten');
+}
+
+function detectEntities(doc, url) {
+  const text = (doc.body?.textContent || '').toLowerCase();
+  const urlLower = url.toLowerCase();
+  const airportKeywords = ['flughafen','airport','terminal','shuttle','parken','parkplatz'];
+  return airportKeywords.filter(k => text.includes(k)).length;
+}
+
+function detectSiloWords(doc) {
+  const text = (doc.body?.textContent || '').toLowerCase();
+  const words = ['valet','shuttle','außenparkplatz','parkhaus','entfernung','terminal','abflug','ankunft','anfahrt'];
+  return words.filter(w => text.includes(w));
+}
+
+function detectPriceInfo(doc) {
+  const text = doc.body?.textContent || '';
+  return /(\d+\s*€|\€\s*\d+|ab\s+\d|pro\s+tag|täglich)/i.test(text);
+}
+
+function detectSeasonalInfo(doc) {
+  const text = (doc.body?.textContent || '').toLowerCase();
+  return ['sommer','winter','ferien','stoßzeit','ostern','weihnacht','hauptsaison'].some(w => text.includes(w));
+}
+
+function detectShuttleInfo(doc) {
+  const text = (doc.body?.textContent || '').toLowerCase();
+  return text.includes('shuttle') || text.includes('bus') || text.includes('minuten') || text.includes('fahrtzeit');
+}
+
+function detectAnfahrtInfo(doc) {
+  const text = (doc.body?.textContent || '').toLowerCase();
+  return text.includes('anfahrt') || text.includes('a' ) && text.includes('autobahn') || text.includes('navigation');
+}
+
+function detectIATAcode(html) {
+  return /\b[A-Z]{3}\b/.test(html);
+}
+
+function calcUniqueness(html) {
+  // Rough heuristic: look for repeated template-like blocks
+  const blocksToCheck = ['parken sie günstig','jetzt buchen','beste preise','top angebote'];
+  let templateMatches = blocksToCheck.filter(b => html.toLowerCase().includes(b)).length;
+  return templateMatches >= 2 ? 'Möglicherweise template-basiert' : 'Erscheint einzigartig';
+}
+
+function getInternalLinkAnchors(doc, baseUrl) {
+  const origin = new URL(baseUrl).origin;
+  return Array.from(doc.querySelectorAll('a[href]'))
+    .filter(a => { try { return new URL(a.href, baseUrl).origin === origin; } catch { return false; }})
+    .map(a => a.textContent.trim())
+    .filter(t => t.length > 0);
+}
+
+function detectBrokenLinks(doc, baseUrl) {
+  // Just count # links and empty hrefs as a proxy
+  const bad = Array.from(doc.querySelectorAll('a[href]'))
+    .filter(a => a.getAttribute('href') === '#' || a.getAttribute('href') === '' || a.getAttribute('href') === 'javascript:void(0)');
+  return bad.length;
+}
+
+function detectAnswerStructure(doc) {
+  // FAQ answers should start with text, not links
+  const answers = Array.from(doc.querySelectorAll('.faq-answer, [itemprop="acceptedAnswer"], .accordion-body'));
+  if (answers.length === 0) return null;
+  const startsWithLink = answers.filter(a => a.querySelector('a') === a.firstElementChild).length;
+  return startsWithLink === 0;
+}
+
+// ── PSI Score helpers ──────────────────────────────────────────────────
+function psiStatus(score) {
+  if (score === null) return 'pending';
+  if (score >= 0.9) return 'green';
+  if (score >= 0.5) return 'yellow';
+  return 'red';
+}
+
+function psiLabel(score, ms) {
+  if (score === null) return 'Nicht verfügbar';
+  const pct = Math.round(score * 100);
+  return ms ? `${pct}/100 · ${(ms/1000).toFixed(1)}s` : `${pct}/100`;
+}
+
+// ── Status helpers ─────────────────────────────────────────────────────
+function s(bool, yellowCond) {
+  if (bool === true) return 'green';
+  if (yellowCond !== undefined && yellowCond) return 'yellow';
+  return 'red';
+}
+
+// ── Build check row HTML ───────────────────────────────────────────────
+function row(status, label, detail = '', value = '') {
+  const icons = { green: '✓', yellow: '~', red: '✕', pending: '?' };
+  const classes = { green: 'badge-green', yellow: 'badge-yellow', red: 'badge-red', pending: 'badge-pending' };
+  return `
+    <div class="check-row">
+      <div class="status-badge ${classes[status]}">${icons[status]}</div>
+      <div class="check-content">
+        <div class="check-label">${label}</div>
+        ${detail ? `<div class="check-detail">${detail}</div>` : ''}
+        ${value ? `<span class="check-value">${value}</span>` : ''}
+      </div>
+    </div>`;
+}
+
+function manualRow(label, detail = '') {
+  return `
+    <div class="check-row">
+      <div class="status-badge badge-pending">M</div>
+      <div class="check-content">
+        <div class="check-label">${label}</div>
+        ${detail ? `<div class="check-detail">${detail}</div>` : ''}
+        <div class="manual-note">Manuelle Prüfung erforderlich</div>
+      </div>
+    </div>`;
+}
+
+// ── Section builder ────────────────────────────────────────────────────
+let sectionCount = 0;
+function buildSection(letter, title, rows) {
+  const id = `sec-${sectionCount++}`;
+  return `
+    <div class="section-card">
+      <div class="section-header" onclick="toggleSection('${id}')">
+        <div class="section-letter">${letter}</div>
+        ${title}
+        <span class="section-toggle" id="toggle-${id}">▲ Einklappen</span>
+      </div>
+      <div class="section-body" id="${id}">
+        ${rows.join('')}
+      </div>
+    </div>`;
+}
+
+function toggleSection(id) {
+  const body = document.getElementById(id);
+  const toggle = document.getElementById(`toggle-${id}`);
+  if (body.classList.contains('collapsed')) {
+    body.classList.remove('collapsed');
+    toggle.textContent = '▲ Einklappen';
+  } else {
+    body.classList.add('collapsed');
+    toggle.textContent = '▼ Ausklappen';
+  }
+}
+
+// ── Score banner ───────────────────────────────────────────────────────
+function buildScoreBanner(checks) {
+  const greens = checks.filter(c => c === 'green').length;
+  const yellows = checks.filter(c => c === 'yellow').length;
+  const reds = checks.filter(c => c === 'red').length;
+  const total = greens + yellows + reds;
+  const pct = total ? Math.round((greens / total) * 100) : 0;
+
+  let circleColor = '#d9313a';
+  if (pct >= 75) circleColor = '#347e7a';
+  else if (pct >= 50) circleColor = '#bc5415';
+
+  return `
+    <div id="score-banner" style="display:flex; background:#fff; border:1px solid #d7d7d9; border-radius:12px; padding:20px; margin-bottom:32px; align-items:center; gap:32px; flex-wrap:wrap;">
+      <div class="score-circle" style="background:${circleColor}20; border: 3px solid ${circleColor}; color:${circleColor};">
+        <span class="score-num">${pct}%</span>
+        <span class="score-label">Score</span>
+      </div>
+      <div>
+        <div style="font-weight:700; font-size:15px; margin-bottom:8px;">Gesamt-Ergebnis</div>
+        <div class="score-pills">
+          <div class="score-pill pill-green">✓ ${greens} OK</div>
+          <div class="score-pill pill-yellow">~ ${yellows} Teilweise</div>
+          <div class="score-pill pill-red">✕ ${reds} Kritisch</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── Main Audit ─────────────────────────────────────────────────────────
+async function startAudit() {
+  const urlInput = document.getElementById('url-input').value.trim();
+  if (!urlInput) { showError('Bitte eine URL eingeben.'); return; }
+
+  let url;
+  try { url = new URL(urlInput).href; }
+  catch { showError('Ungültige URL. Bitte vollständige URL inkl. https:// eingeben.'); return; }
+
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('error-msg').style.display = 'none';
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('audit-btn').disabled = true;
+
+  try {
+    const [html, psiData] = await Promise.all([
+      fetchPage(url),
+      fetchPageSpeed(url)
+    ]);
+
+    const doc = parseHTML(html);
+
+    // ── A: Technische On-Page ────────────────────────────────────────
+    const title = getTitle(doc);
+    const desc = getMeta(doc, 'description');
+    const canonical = doc.querySelector('link[rel="canonical"]')?.getAttribute('href') || '';
+
+    // PSI
+    let psiScore = null, lcpMs = null, clsScore = null, fcpMs = null;
+    if (psiData?.lighthouseResult) {
+      psiScore = psiData.lighthouseResult.categories?.performance?.score ?? null;
+      lcpMs = psiData.lighthouseResult.audits?.['largest-contentful-paint']?.numericValue ?? null;
+      clsScore = psiData.lighthouseResult.audits?.['cumulative-layout-shift']?.numericValue ?? null;
+      fcpMs = psiData.lighthouseResult.audits?.['first-contentful-paint']?.numericValue ?? null;
+    }
+
+    const titleStatus = title.length >= 30 && title.length <= 65 ? 'green' : (title.length > 0 ? 'yellow' : 'red');
+    const descStatus = desc.length >= 120 && desc.length <= 160 ? 'green' : (desc.length > 0 ? 'yellow' : 'red');
+    const canonicalStatus = canonical ? 'green' : 'yellow';
+
+    const ladezeit = lcpMs ? (lcpMs < 2500 ? 'green' : lcpMs < 4000 ? 'yellow' : 'red') : 'pending';
+
+    const sectionA = buildSection('A', 'Technische On-Page-Analyse', [
+      row(titleStatus, 'Title Tag vorhanden & Länge', `Optimal: 30–65 Zeichen`, title ? `"${title}" · ${title.length} Z.` : 'Nicht gefunden'),
+      row(descStatus, 'Meta Description vorhanden & Länge', 'Optimal: 120–160 Zeichen', desc ? `${desc.length} Zeichen` : 'Nicht gefunden'),
+      row(canonicalStatus, 'Canonical Tag vorhanden', '', canonical || 'Nicht gefunden'),
+      ladezeit !== 'pending'
+        ? row(ladezeit, 'Ladezeit (LCP)', 'Ziel: unter 2,5 Sekunden', lcpMs ? `${(lcpMs/1000).toFixed(2)}s` : '–')
+        : row('pending', 'Ladezeit (LCP)', 'PageSpeed API nicht erreichbar – manuell prüfen', ''),
+      psiScore !== null
+        ? row(psiStatus(psiScore), 'Performance-Score (PageSpeed)', 'Ziel: ≥ 90', `${Math.round(psiScore*100)}/100`)
+        : row('pending', 'Performance-Score', 'API nicht erreichbar', ''),
+      psiScore !== null
+        ? `<div class="check-row"><div class="check-content" style="padding-left:4px">
+            <a class="check-link" href="https://pagespeed.web.dev/report?url=${encodeURIComponent(url)}" target="_blank">→ Vollständigen PageSpeed-Report öffnen</a>
+           </div></div>`
+        : '',
+    ]);
+
+    // ── B: Content-Qualität ──────────────────────────────────────────
+    const wordCount = countWords(doc);
+    const wordStatus = wordCount >= 800 ? 'green' : wordCount >= 500 ? 'yellow' : 'red';
+    const h1s = getHeadings(doc, 'h1');
+    const h2s = getHeadings(doc, 'h2');
+    const h1Status = h1s.length === 1 ? 'green' : h1s.length > 1 ? 'yellow' : 'red';
+    const h2Status = h2s.length >= 3 ? 'green' : h2s.length >= 1 ? 'yellow' : 'red';
+    const entityCount = detectEntities(doc, url);
+    const entityStatus = entityCount >= 5 ? 'green' : entityCount >= 2 ? 'yellow' : 'red';
+    const siloWords = detectSiloWords(doc);
+    const siloStatus = siloWords.length >= 4 ? 'green' : siloWords.length >= 2 ? 'yellow' : 'red';
+    const hasPrices = detectPriceInfo(doc);
+    const hasSeasonal = detectSeasonalInfo(doc);
+    const hasShuttle = detectShuttleInfo(doc);
+    const hasAnfahrt = detectAnfahrtInfo(doc);
+    const hasIATA = detectIATAcode(html);
+    const uniqueCheck = calcUniqueness(html);
+    const uniqueStatus = uniqueCheck === 'Erscheint einzigartig' ? 'green' : 'yellow';
+
+    const sectionB = buildSection('B', 'Content-Qualität & Tiefe', [
+      row(wordStatus, 'Wortanzahl', 'Mindestens 500–800 Wörter empfohlen', `${wordCount} Wörter`),
+      row(h1Status, 'H1-Tag (genau einer)', h1s.length > 0 ? `"${h1s[0]}"` : 'Kein H1 gefunden', `${h1s.length} H1`),
+      row(h2Status, 'H2-Struktur vorhanden', 'Mindestens 3 H2s für gute Struktur', `${h2s.length} H2s`),
+      row(entityStatus, 'Flughafen-Entities im Text', 'Flughafen, Terminal, Shuttle, Parken, Parkplatz etc.', `${entityCount}/7 Keywords`),
+      row(siloStatus, 'Fachbegriffe & lokale Details', siloWords.length > 0 ? siloWords.join(', ') : 'Keine gefunden', `${siloWords.length} Begriffe`),
+      row(s(hasPrices), 'Preisinformationen vorhanden', 'z.B. „ab X €/Tag"'),
+      row(s(hasShuttle), 'Shuttle-Informationen vorhanden', 'Fahrtzeit, Frequenz, Shuttle-Service'),
+      row(s(hasAnfahrt), 'Anfahrtsinformationen vorhanden', 'Navigation, Autobahn, Hinweisschilder'),
+      row(s(hasSeasonal), 'Saisonale Informationen', 'Ferienzeiten, Stoßzeiten, Hauptsaison', ''),
+      row(s(hasIATA), 'IATA-Code oder Airport-Code erwähnt', 'z.B. MUC, FRA, STR'),
+      row(uniqueStatus, 'Einzigartigkeit des Inhalts (Heuristik)', uniqueCheck),
+      manualRow('Top-10-Wettbewerber analysiert', 'Hauptkeyword googeln, fehlende Themen dokumentieren'),
+      manualRow('PAA / Google Suggest ausgewertet', 'People Also Ask, „Wird auch oft gesucht" prüfen'),
+    ]);
+
+    // ── C: Seitenaufbau & Struktur ────────────────────────────────────
+    const ctaRemoved = detectCTARemoved(html);
+    const ctaStatus = ctaRemoved ? 'green' : 'red';
+    const hasSchemaMarkup = hasSchema(doc);
+    const hasFAQsection = hasFAQ(doc, html);
+    const answerStructOk = detectAnswerStructure(doc);
+    const introText = doc.querySelector('p')?.textContent?.trim() || '';
+    const introHasAirport = /flughafen|airport|parken|terminal/i.test(introText);
+
+    const sectionC = buildSection('C', 'Seitenaufbau & Struktur (SEO + AEO/GEO)', [
+      row(s(introHasAirport), 'Seitenanfang enthält Flughafen-Kontext', 'Nicht rein werblich – sofortige Orientierung'),
+      row(ctaStatus, '„Jetzt Abfrage starten"-CTA entfernt', 'Banner mit aps_banner_06.png muss weg'),
+      row(s(hasFAQsection), 'FAQ-Bereich vorhanden', 'H2/H3 mit FAQ oder FAQPage-Schema'),
+      row(answerStructOk === null ? 'yellow' : s(answerStructOk), 'FAQ-Antworten beginnen mit Text, nicht Links', answerStructOk === null ? 'Kein FAQ-Bereich erkannt' : ''),
+      row(s(hasSchemaMarkup), 'Schema Markup vorhanden', 'script[type="application/ld+json"]'),
+      row(s(hasSchemaType(html, 'FAQPage')), 'FAQPage-Schema', ''),
+      row(s(hasSchemaType(html, 'LocalBusiness') || hasSchemaType(html, 'ParkingFacility')), 'LocalBusiness oder ParkingFacility-Schema'),
+      manualRow('Gatwick-Seite als Referenz für Struktur genutzt', 'Struktur und Kontexttiefe vergleichen – nicht Länge kopieren'),
+      manualRow('ChatGPT-Vergleich mit Wettbewerber durchgeführt', 'Eigene Seite vs. Top-Wettbewerber auf KI-Freundlichkeit testen'),
+    ]);
+
+    // ── D: Keyword & Rankings ─────────────────────────────────────────
+    const titleHasNumber = /\d/.test(title);
+    const titleHasTrigger = /(günstig|ab|€|preis|spare|billig)/i.test(title);
+    const titleCTAStatus = (titleHasNumber || titleHasTrigger) ? 'green' : 'yellow';
+    const descHasCTA = /(jetzt|buchen|sichern|verfügbar|ab\s*\d)/i.test(desc);
+
+    const sectionD = buildSection('D', 'Keyword & Rankings-Analyse', [
+      row(s(title.length > 0), 'Hauptkeyword im Title Tag', '', title || 'Nicht gefunden'),
+      row(titleCTAStatus, 'Title enthält Zahl oder emotionalen Trigger', 'z.B. „ab 3€/Tag" oder „günstig"'),
+      row(s(desc.length > 0), 'Meta Description vorhanden', '', `${desc.length} Zeichen`),
+      row(s(descHasCTA), 'Meta Description hat klaren CTA', 'z.B. „Jetzt buchen", „Verfügbar ab..."'),
+      manualRow('Hauptkeyword identifiziert & Suchvolumen geprüft', 'z.B. „Flughafen Memmingen Parken" in GSC / Ahrefs'),
+      manualRow('Aktuelle GSC-Position dokumentiert', 'Positionsveränderung zum Vorjahr festhalten'),
+      manualRow('Top 3 Wettbewerber identifiziert', 'Warum ranken sie besser?'),
+      manualRow('Keyword-Kannibalisierung geprüft', 'Andere Airparks-Seiten auf dasselbe Keyword prüfen'),
+      manualRow('Featured Snippet / PAA auf SERP vorhanden?', 'Falls ja, Inhalte entsprechend anpassen'),
+    ]);
+
+    // ── E: Linkstruktur & Autorität ───────────────────────────────────
+    const { all: allLinks, internal: internalLinks } = getLinks(doc, url);
+    const brokenPlaceholder = detectBrokenLinks(doc, url);
+    const anchors = getInternalLinkAnchors(doc, url);
+    const anchorStatus = anchors.length >= 5 ? 'green' : anchors.length >= 2 ? 'yellow' : 'red';
+    const internalLinkStatus = internalLinks.length >= 5 ? 'green' : internalLinks.length >= 2 ? 'yellow' : 'red';
+
+    const sectionE = buildSection('E', 'Linkstruktur & Autorität', [
+      row(internalLinkStatus, 'Interne Links auf der Seite', 'Mindestens 5 interne Links empfohlen', `${internalLinks.length} interne Links`),
+      row(s(brokenPlaceholder === 0), 'Placeholder-Links (#, leer, javascript:void)', 'Sollten entfernt werden', `${brokenPlaceholder} gefunden`),
+      row(anchorStatus, 'Anchor Texts vorhanden', anchors.slice(0,5).join(', ') || 'Keine'),
+      manualRow('Relevante interne Links von Hub-/Kategorie-Seiten', 'Prüfen ob Hauptseiten auf diese Seite verlinken'),
+      manualRow('Broken Links auf der Seite', 'Alle ausgehenden Links auf 404 prüfen'),
+    ]);
+
+    // ── F: KI- & AEO-Optimierung ──────────────────────────────────────
+    const hasLocalBiz = hasSchemaType(html, 'LocalBusiness');
+    const hasParkSchema = hasSchemaType(html, 'ParkingFacility');
+    const hasReviews = doc.querySelectorAll('[itemprop="review"], .review, .testimonial, [data-review]').length > 0;
+    const hasRating = doc.querySelectorAll('[itemprop="ratingValue"], .rating, .stars').length > 0;
+
+    const sectionF = buildSection('F', 'KI- & AEO-Optimierung', [
+      row(s(hasFAQsection), 'FAQ-Bereich mit natürlichsprachigen Fragen', ''),
+      row(s(hasSchemaMarkup), 'Schema Markup vorhanden', ''),
+      row(s(hasSchemaType(html, 'FAQPage')), 'FAQPage-Schema', ''),
+      row(s(hasLocalBiz || hasParkSchema), 'LocalBusiness oder ParkingFacility-Schema', ''),
+      row(s(hasIATA), 'IATA-Code als Entity gesetzt', 'Für LLM-Kontext wichtig'),
+      row(s(hasReviews || hasRating), 'Bewertungen / E-E-A-T-Signale sichtbar', 'Kundenbewertungen, Sternebewertungen'),
+      manualRow('Antworten direkt am Satzanfang (nicht mit Links)', 'Für KI-Lesbarkeit entscheidend'),
+      manualRow('Abstimmung mit Niklas für Schema-Projekt', 'Schema-Implementierung koordinieren'),
+      manualRow('ChatGPT-Vergleich: Stärken & Schwächen dokumentiert', 'Erkenntnisse aus KI-Vergleich ableiten'),
+    ]);
+
+    // ── Collect all status values ─────────────────────────────────────
+    const allChecks = [
+      titleStatus, descStatus, canonicalStatus,
+      wordStatus, h1Status, h2Status, entityStatus, siloStatus,
+      s(hasPrices), s(hasShuttle), s(hasAnfahrt), s(hasSeasonal), s(hasIATA),
+      s(introHasAirport), ctaStatus, s(hasFAQsection), s(hasSchemaMarkup),
+      internalLinkStatus, s(brokenPlaceholder === 0),
+      s(hasLocalBiz || hasParkSchema), s(hasReviews || hasRating),
+    ];
+
+    // ── Render ─────────────────────────────────────────────────────────
+    document.getElementById('results').innerHTML =
+      buildScoreBanner(allChecks) +
+      '<div id="sections-container">' +
+      sectionA + sectionB + sectionC + sectionD + sectionE + sectionF +
+      '</div>';
+
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('results').style.display = 'block';
+
+  } catch (err) {
+    document.getElementById('loading').style.display = 'none';
+    showError(`Fehler: ${err.message}`);
+    document.getElementById('empty-state').style.display = 'block';
+  }
+
+  document.getElementById('audit-btn').disabled = false;
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+// Enter key
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('url-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') startAudit();
+  });
+});
+</script>
+</body>
+</html>
